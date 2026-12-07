@@ -146,8 +146,9 @@ To run `typer`'s test suite including extra tests for `doctyper` run `python run
 <a href="https://github.com/fastapi/typer/actions?query=workflow%3ATest+event%3Apush+branch%3Amaster">
     <img src="https://github.com/fastapi/typer/actions/workflows/test.yml/badge.svg?event=push&branch=master" alt="Test">
 </a>
-<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/fastapi/typer">
-    <img src="https://coverage-badge.samuelcolvin.workers.dev/fastapi/typer.svg" alt="Coverage">
+<a href="https://artifact-viewer.fastapicloud.dev/latest/fastapi/typer/test.yml/coverage-html/">
+    <img src="https://img.shields.io/badge/dynamic/json?url=https://artifact-viewer.fastapicloud.dev/latest/fastapi/typer/test.yml/coverage-summary/summary.json&amp;query=$.coverage&amp;label=coverage&amp;suffix=%25&amp;color=%2334D058" alt="Coverage">
+</a>
 <a href="https://pypi.org/project/typer">
     <img src="https://img.shields.io/pypi/v/typer?color=%2334D058&label=pypi%20package" alt="Package version">
 </a>
@@ -164,6 +165,8 @@ To run `typer`'s test suite including extra tests for `doctyper` run `python run
 Typer is a library for building <abbr title="command line interface, programs executed from a terminal">CLI</abbr> applications that users will **love using** and developers will **love creating**. Based on Python type hints.
 
 It's also a command line tool to run scripts, automatically converting them to CLI applications.
+
+<!-- agent-banner -->
 
 The key features are:
 
@@ -489,9 +492,10 @@ For a more complete example including more features, see the <a href="https://ty
 
 ## Dependencies
 
-**Typer** requires only a few dependencies (most are tiny):
+**Typer** requires only a few dependencies:
 
 * [`rich`](https://rich.readthedocs.io/en/stable/index.html): to show nicely formatted errors automatically.
+* [`pydantic`](https://pydantic.dev/docs/validation/latest/get-started/): to validate input parameters.
 * [`shellingham`](https://github.com/sarugaku/shellingham): to automatically detect the current shell when installing completion.
 * [`annotated-doc`](https://github.com/fastapi/annotated-doc): to generate documentation from Python type annotations.
 * [`colorama`](https://github.com/tartley/colorama) (only on Windows): for producing colored terminal text on Windows.

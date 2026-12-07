@@ -7,7 +7,7 @@ import pytest
 from typer._completion_shared import install_zsh
 from typer.testing import CliRunner
 
-from docs_src.typer_app import tutorial001_py310 as mod
+from docs_src.typer_app import tutorial001 as mod
 
 from ..utils import skip_if_windows
 

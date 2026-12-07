@@ -1,8 +1,7 @@
-# Copied from pydantic 1.9.2 (the latest version to support python 3.6.)
-# https://github.com/pydantic/pydantic/blob/v1.9.2/pydantic/typing.py
-# Reduced drastically to only include Typer-specific 3.9+ functionality
+# Adapted from pydantic 1.9.2
 # mypy: ignore-errors
 
+import numbers
 import sys
 import types
 from collections.abc import Callable, Mapping
@@ -12,6 +11,7 @@ from typing import (
     ForwardRef,
     Literal,
     Union,
+    _eval_type,  # ty: ignore[unresolved-import]
     _strip_annotations,  # ty: ignore[unresolved-import]
     get_args,
     get_origin,
@@ -28,6 +28,7 @@ __all__ = (
     "is_callable_type",
     "is_literal_type",
     "all_literal_values",
+    "is_number_type",
     "is_union",
     "Annotated",
     "Literal",
@@ -54,6 +55,15 @@ def is_none_type(type_: Any) -> bool:
 
 def is_callable_type(type_: type[Any]) -> bool:
     return type_ is Callable or get_origin(type_) is Callable
+
+
+def is_number_type(type_: Any) -> bool:
+    return (
+        isinstance(type_, type)
+        and type_ is not bool
+        and type_ is not complex
+        and issubclass(type_, numbers.Number)
+    )
 
 
 def is_literal_type(type_: type[Any]) -> bool:
@@ -90,23 +100,16 @@ def is_type_alias_type(type_: type[Any]) -> bool:
     return False
 
 
-# from python version 3.13 on a DeprecationWarning is raised
-# if no type_params are passed to _eval_type, so we need to pass an empty tuple
-# as we don't need eval_type_backport anymore
-if sys.version_info < (3, 13):
-    from eval_type_backport import eval_type_backport as eval_type
-
-else:
-    from typing import _eval_type
-
-    def eval_type(
-        value: Any,
-        globalns: Mapping[str, Any] | None = None,
-        localns: Mapping[str, Any] | None = None,
-        try_default: bool = True,
-    ) -> type[Any]:
-        del try_default  # Unused.
-        return _eval_type(value, globalns, localns, type_params=())
+def eval_type(
+    value: Any,
+    globalns: Mapping[str, Any] | None = None,
+    localns: Mapping[str, Any] | None = None,
+) -> type[Any]:
+    # from python version 3.13 on a DeprecationWarning is raised
+    # if no type_params are passed to _eval_type, so we need to pass an empty tuple
+    if sys.version_info < (3, 13):
+        return _eval_type(value, globalns, localns)
+    return _eval_type(value, globalns, localns, type_params=())
 
 
 def get_type_hints(
@@ -199,7 +202,7 @@ def get_type_hints(
                 # is_class is False per default and not available in Python 3.8
             )
         if get_origin(value) is Annotated:
-            # Annotated[ForwardRef(...), ...] is evaluated wrongly by eval_type_backport,
+            # Annotated[ForwardRef(...), ...] is evaluated wrongly,
             # so we evaluate the forward ref first and then the annotation
             args = list(get_args(value))
             args[0] = eval_type(args[0], globalns, localns)

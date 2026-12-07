@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from typer._completion_shared import install_fish
 
-from docs_src.typer_app import tutorial001_py310 as mod
+from docs_src.typer_app import tutorial001 as mod
 
 from ..utils import skip_if_windows
 
@@ -93,6 +93,6 @@ def test_completion_install_fish_cli(tmp_home: Path, monkeypatch: pytest.MonkeyP
     assert result.returncode == 0
     assert "fish completion installed in" in result.stdout
     assert "Completion will take effect once you restart the terminal" in result.stdout
-    installed_file = custom_config / "fish/completions/tutorial001_py310.py.fish"
+    installed_file = custom_config / "fish/completions/tutorial001.py.fish"
     assert installed_file.is_file()
-    assert "complete --command tutorial001_py310.py" in installed_file.read_text()
+    assert "complete --command tutorial001.py" in installed_file.read_text()

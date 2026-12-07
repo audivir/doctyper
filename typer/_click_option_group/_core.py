@@ -94,7 +94,7 @@ class OptionGroup:
 
     def get_error_hint(self, ctx: Context, option_names: set[str]) -> str:
         return "\n".join(
-            f"  {opt.get_error_hint(ctx)}"
+            f"  {opt.get_error_hint()}"
             for name, opt in self.get_options().items()
             if name in option_names
         )

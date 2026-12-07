@@ -198,9 +198,15 @@ def test_mutex_conflicting_declarations():
 
 def test_option_group():
     from typer._click_option_group import GroupedOption, OptionGroup
+    from typer._coercion import resolve_type_descriptor
+    from typer.models import OptionInfo
 
     group = OptionGroup("group1")
-    option = GroupedOption(["--foo"], group=group)
+    option = GroupedOption(
+        ["--foo"],
+        group=group,
+        type_descriptor=resolve_type_descriptor(str, OptionInfo()),
+    )
     assert option.group is group
     assert group.get_options() == {"foo": option}
     assert group.get_help_extra() == "option group: group1"
@@ -249,7 +255,7 @@ def test_doc_flag():
         """
 
     assert_help(
-        r"--flag\s+--no-flag\s+Boolean Flag with Default\. \[default: flag\]",
+        r"--flag\s+--no-flag\s+<bool>\s+Boolean Flag with Default\. \[default: flag\]",
         main,
     )
 
@@ -283,7 +289,7 @@ def test_choices_invalid_value():
     assert_run(
         ["c"],
         2,
-        "Invalid value for 'choice': 'c' is not one of 'a', 'b'.",
+        "Invalid value for 'choice': Value error, 'c' is not one of 'a', 'b'.",
         main,
         regex=False,
         stderr=True,
@@ -319,13 +325,15 @@ def test_doc_long_description():
 def test_choices_help_list():
     def main(choice: list[Literal["a", "b"]]): ...
 
-    assert_help(r"(?s)\{choice\}:<a\|b>\.\.\..*choice\s+<a\|b>\s+\[required\]", main)
+    assert_help(
+        r"(?s)\{choice\}\.\.\..*choice\.\.\.\s+<list\[a\|b\]>\s+\[required\]", main
+    )
 
 
 def test_choices_help_tuple():
     def main(choice: tuple[Literal["a", "b"], int]): ...
 
-    assert_help(r"(?s)\{choice\}\.\.\..*choice\s+<<choice int>>\s+\[required\]", main)
+    assert_help(r"(?s)\{choice\}\.\.\..*choice\.\.\.\s+<a\|b,int>\s+\[required\]", main)
 
 
 def test_choices_union():
@@ -337,14 +345,14 @@ def test_choices_union():
 def test_choices_union_list():
     def main(choice: 'list[Literal["a", "b"] | Literal["c", "d"]]'): ...
 
-    assert_help(r"(?s)\{choice\}:<a\|b\|c\|d>\.\.\..*choice\s+<a\|b\|c\|d>", main)
+    assert_help(r"(?s)\{choice\}\.\.\..*choice\.\.\.\s+<list\[a\|b\|c\|d\]>", main)
 
 
 def test_choices_union_error():
     def main(choice: 'Literal["a"] | str'): ...
 
     with pytest.raises(
-        AssertionError, match="Typer Currently doesn't support Union types"
+        AssertionError, match="Typer currently doesn't support Union types"
     ):
         assert_help("", main)
 
